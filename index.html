@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pix Neck - Banco Digital</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- TELA DE LOGIN -->
+    <div id="login-screen" class="login-screen">
+        <div class="login-container">
+            <div class="login-logo">
+                <div class="logo-container">
+                    <svg class="logo-icon" width="80" height="80" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M30 5 L55 30 L30 55 L5 30 Z" fill="#004aad" rx="8" ry="8"/>
+                        <path d="M15 25 Q20 20, 25 25 T35 25" stroke="#7BB3F0" stroke-width="3" fill="none" stroke-linecap="round"/>
+                        <path d="M15 35 Q20 40, 25 35 T35 35" stroke="#2E5C8A" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    </svg>
+                    <h1 class="login-logo-text">Pix<span class="logo-accent">NECK</span></h1>
+                </div>
+                <p class="login-subtitle">Caixa Eletrônico</p>
+            </div>
+            
+            <div class="login-form-container">
+                <h2 class="login-title">Acesso ao Caixa</h2>
+                <form id="loginForm" class="login-form" onsubmit="login(event)">
+                    <div class="form-group">
+                        <label for="loginName">Nome Completo</label>
+                        <input type="text" id="loginName" placeholder="Digite seu nome completo" required maxlength="100">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="loginAccount">Número da Conta</label>
+                        <input type="text" id="loginAccount" placeholder="Digite o número da conta" required maxlength="10">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="loginPassword">Senha</label>
+                        <input type="password" id="loginPassword" placeholder="Digite sua senha" required maxlength="20">
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-large">Acessar</button>
+                </form>
+                
+                <div class="login-info">
+                    <p>💡 Se for seu primeiro acesso, seus dados serão criados.</p>
+                    <p>Se já possui conta, seus dados serão restaurados.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SISTEMA PRINCIPAL (oculto até login) -->
+    <div id="main-system" class="main-system" style="display: none;">
+        <!-- Navegação -->
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="logo-nav">
+                    <h1>Pix<span class="logo-accent">NECK</span></h1>
+                </div>
+                <div class="nav-menu">
+                    <button class="nav-btn active" onclick="showView('home', this)">Início</button>
+                    <button class="nav-btn" onclick="showView('investments', this)">Investimentos</button>
+                    <button class="nav-btn" onclick="showView('accounts', this)">Contas Cadastradas</button>
+                    <button class="nav-btn" onclick="showView('card', this)">Meu Cartão</button>
+                    <button class="nav-btn" onclick="showView('request-card', this)">Solicitar Cartão</button>
+                    <button class="nav-btn btn-logout" onclick="logout()">Encerrar Sessão</button>
+                </div>
+                <div class="session-timer">
+                    <span class="timer-icon">⏱️</span>
+                    <span id="sessionTimer">08:00</span>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container">
+        <!-- VIEW: HOME (Página Principal) -->
+        <div id="view-home" class="view active">
+            <header class="page-header">
+                <h2 id="welcomeMessage">Bem-vindo!</h2>
+                <p id="welcomeSubtitle">Gerencie suas finanças de forma simples e segura</p>
+        </header>
+
+            <div class="card balance-card">
+                <div class="balance-header">
+                    <span class="balance-label">Saldo Disponível</span>
+                    <button class="btn-eye" onclick="toggleBalance()" id="toggleBalance">
+                        <span id="eyeIcon">👁️</span>
+                    </button>
+                </div>
+                <div class="balance-display">
+                    <span class="currency">R$</span>
+                    <span id="balance" class="amount">0,00</span>
+                </div>
+            </div>
+
+            <div class="operations">
+                <div class="operation-card">
+                    <div class="operation-icon">💰</div>
+                    <h3>Depósito</h3>
+                    <input type="number" id="depositAmount" placeholder="Valor (R$)" step="0.01" min="0">
+                    <button onclick="deposit()" class="btn btn-primary">Depositar</button>
+                </div>
+
+                <div class="operation-card">
+                    <div class="operation-icon">💸</div>
+                    <h3>Saque</h3>
+                    <input type="number" id="withdrawAmount" placeholder="Valor (R$)" step="0.01" min="0">
+                    <button onclick="withdraw()" class="btn btn-secondary">Sacar</button>
+                </div>
+
+                <div class="operation-card">
+                    <div class="operation-icon">💳</div>
+                    <h3>Transferência</h3>
+                    <select id="recipientAccount" class="account-select" onchange="updateRecipientInfo()">
+                        <option value="">Selecione uma conta</option>
+                    </select>
+                    <div id="recipientInfo" class="recipient-info" style="display: none;">
+                        <div class="info-item">
+                            <span class="info-label">Nome:</span>
+                            <span id="selectedRecipientName">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Conta:</span>
+                            <span id="selectedRecipientAccount">-</span>
+                        </div>
+                    </div>
+                    <input type="number" id="transferAmount" placeholder="Valor (R$)" step="0.01" min="0">
+                    <button onclick="openPasswordPad()" class="btn btn-transfer">Transferir</button>
+                </div>
+            </div>
+
+            <div class="card history-card">
+                <div class="card-header">
+                    <h2>Histórico de Transações</h2>
+                </div>
+                <div id="history" class="history-list">
+                    <p class="empty-history">Nenhuma transação realizada ainda.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW: MEU CARTÃO -->
+        <div id="view-card" class="view">
+            <header class="page-header">
+                <h2>Meu Cartão</h2>
+                <p>Informações do seu cartão de débito</p>
+            </header>
+
+            <div class="card-display-container">
+                <div class="card-visual" id="cardVisual">
+                    <div class="card-chip"></div>
+                    <div class="card-number" id="cardNumber">•••• •••• •••• ••••</div>
+                    <div class="card-info">
+                        <div class="card-name" id="cardName">SEU NOME</div>
+                        <div class="card-expiry" id="cardExpiry">MM/AA</div>
+                    </div>
+                    <div class="card-brand">Pix Neck</div>
+                </div>
+
+                <div class="card-details">
+                    <div class="detail-item">
+                        <span class="detail-label">Número do Cartão</span>
+                        <div class="detail-value-container">
+                            <span class="detail-value" id="cardNumberText">•••• •••• •••• ••••</span>
+                            <button class="btn-reveal" onclick="revealCardNumber()" id="revealCardNumber">
+                                <span id="revealIcon">👁️</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="detail-item">
+                        <span class="detail-label">Nome no Cartão</span>
+                        <span class="detail-value" id="cardNameText">-</span>
+                    </div>
+
+                    <div class="detail-item">
+                        <span class="detail-label">Validade</span>
+                        <span class="detail-value" id="cardExpiryText">-</span>
+                    </div>
+
+                    <div class="detail-item">
+                        <span class="detail-label">CVV</span>
+                        <div class="detail-value-container">
+                            <span class="detail-value" id="cardCvvText">•••</span>
+                            <button class="btn-reveal" onclick="revealCvv()" id="revealCvv">
+                                <span id="revealCvvIcon">👁️</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="detail-item">
+                        <span class="detail-label">Status</span>
+                        <span class="detail-value status-badge" id="cardStatus">-</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW: INVESTIMENTOS -->
+        <div id="view-investments" class="view">
+            <header class="page-header">
+                <h2>Investimentos</h2>
+                <p>Invista seu dinheiro e faça ele trabalhar para você</p>
+            </header>
+
+            <!-- Resumo de Investimentos -->
+            <div class="investments-summary">
+                <div class="card investment-summary-card">
+                    <div class="summary-item">
+                        <span class="summary-label">Total Investido</span>
+                        <span class="summary-value" id="totalInvested">R$ 0,00</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Valor Atual</span>
+                        <span class="summary-value" id="currentValue">R$ 0,00</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Rentabilidade</span>
+                        <span class="summary-value" id="profitability">+0,00%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Indicações de Investimentos -->
+            <div class="card recommendations-card">
+                <div class="card-header">
+                    <h2>💡 Indicações de Investimentos</h2>
+                </div>
+                <div class="recommendations-list" id="recommendationsList">
+                    <!-- Será preenchido via JavaScript -->
+                </div>
+            </div>
+
+            <!-- Ativos Disponíveis -->
+            <div class="card assets-card">
+                <div class="card-header">
+                    <h2>Ativos Disponíveis</h2>
+                </div>
+                <div class="assets-grid" id="assetsGrid">
+                    <!-- Será preenchido via JavaScript -->
+                </div>
+            </div>
+
+            <!-- Meus Investimentos -->
+            <div class="card my-investments-card">
+                <div class="card-header">
+                    <h2>Meus Investimentos</h2>
+                </div>
+                <div id="myInvestmentsList" class="my-investments-list">
+                    <p class="empty-history">Você ainda não possui investimentos.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW: CONTAS CADASTRADAS -->
+        <div id="view-accounts" class="view">
+            <header class="page-header">
+                <h2>Contas Cadastradas</h2>
+                <p>Lista de todas as contas do banco</p>
+            </header>
+
+            <div class="card accounts-list-card">
+                <div class="card-header">
+                    <h2>Total de Contas: <span id="totalAccounts">0</span></h2>
+                </div>
+                <div id="accountsList" class="accounts-list">
+                    <p class="empty-history">Nenhuma conta cadastrada ainda.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW: SOLICITAR CARTÃO -->
+        <div id="view-request-card" class="view">
+            <header class="page-header">
+                <h2>Solicitar Cartão</h2>
+                <p>Preencha os dados para solicitar seu cartão de débito</p>
+            </header>
+
+            <div class="card request-card-form">
+                <form id="requestCardForm" onsubmit="requestCard(event)">
+                    <div class="form-group">
+                        <label for="requestName">Nome Completo</label>
+                        <input type="text" id="requestName" placeholder="Digite seu nome completo" required maxlength="100">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="requestCpf">CPF</label>
+                        <input type="text" id="requestCpf" placeholder="000.000.000-00" required maxlength="14">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="requestEmail">E-mail</label>
+                        <input type="email" id="requestEmail" placeholder="seu@email.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="requestPhone">Telefone</label>
+                        <input type="text" id="requestPhone" placeholder="(00) 00000-0000" required maxlength="15">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="requestAddress">Endereço Completo</label>
+                        <input type="text" id="requestAddress" placeholder="Rua, número, bairro, cidade" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-large">Solicitar Cartão</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- VIEW: PAINEL ADMINISTRATIVO -->
+        <div id="view-admin" class="view">
+            <header class="page-header">
+                <h2>⚙️ Painel Administrativo</h2>
+                <p>Gerencie o sistema Pix Neck</p>
+            </header>
+
+            <div class="card admin-card">
+                <div class="card-header">
+                    <h2>⚠️ Zerar Banco de Dados</h2>
+                </div>
+                <div class="admin-warning">
+                    <p><strong>ATENÇÃO:</strong> Esta ação irá apagar permanentemente:</p>
+                    <ul class="admin-list">
+                        <li>✅ Todas as contas cadastradas</li>
+                        <li>✅ Todos os saldos</li>
+                        <li>✅ Todas as transações</li>
+                        <li>✅ Todos os cartões</li>
+                        <li>✅ Todos os investimentos</li>
+                        <li>✅ Todos os dados do sistema</li>
+                    </ul>
+                    <p class="admin-danger">⚠️ Esta ação NÃO pode ser desfeita!</p>
+                </div>
+                <button onclick="clearAllBankData()" class="btn btn-danger btn-large">
+                    🗑️ Zerar Todos os Dados do Banco
+                </button>
+            </div>
+
+            <div class="card admin-info-card">
+                <div class="card-header">
+                    <h2>📊 Informações do Sistema</h2>
+                </div>
+                <div class="admin-info">
+                    <div class="admin-info-item">
+                        <span class="admin-info-label">Total de Contas:</span>
+                        <span class="admin-info-value" id="adminTotalAccounts">0</span>
+                    </div>
+                    <div class="admin-info-item">
+                        <span class="admin-info-label">Itens no LocalStorage:</span>
+                        <span class="admin-info-value" id="adminStorageItems">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </div>
+    </div>
+
+    <!-- Modal: Investir em Ativo -->
+    <div id="investModal" class="modal">
+        <div class="modal-content modal-invest">
+            <div class="modal-header">
+                <h3 id="investModalTitle">Investir em</h3>
+                <button class="modal-close" onclick="closeInvestModal()">&times;</button>
+            </div>
+            <div class="invest-modal-body">
+                <div class="invest-info">
+                    <div class="invest-info-item">
+                        <span class="invest-info-label">Valor Unitário:</span>
+                        <span class="invest-info-value" id="investUnitPrice">R$ 0,00</span>
+                    </div>
+                    <div class="invest-info-item">
+                        <span class="invest-info-label">Variação (24h):</span>
+                        <span class="invest-info-value" id="investVariation">+0,00%</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="investAmount">Valor a Investir (R$)</label>
+                    <input type="number" id="investAmount" placeholder="0,00" step="0.01" min="0.01">
+                </div>
+                <div class="invest-preview">
+                    <div class="preview-item">
+                        <span>Quantidade:</span>
+                        <span id="investQuantity">0</span>
+                    </div>
+                    <div class="preview-item">
+                        <span>Valor Total:</span>
+                        <span id="investTotal">R$ 0,00</span>
+                    </div>
+                </div>
+                <button onclick="confirmInvestment()" class="btn btn-primary btn-large">Confirmar Investimento</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Teclado Virtual para Senha -->
+    <div id="passwordModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Digite a senha do cartão</h3>
+                <button class="modal-close" onclick="closePasswordPad()">&times;</button>
+            </div>
+            <div class="password-display">
+                <div class="password-dots" id="passwordDots">
+                    <span></span><span></span><span></span><span></span><span></span><span></span>
+                </div>
+            </div>
+            <div class="keypad-container">
+                <div class="keypad">
+                    <button class="keypad-btn" onclick="addPasswordDigit('1')">1</button>
+                    <button class="keypad-btn" onclick="addPasswordDigit('2')">2</button>
+                    <button class="keypad-btn" onclick="addPasswordDigit('3')">3</button>
+                    <button class="keypad-btn" onclick="addPasswordDigit('4')">4</button>
+                    <button class="keypad-btn" onclick="addPasswordDigit('5')">5</button>
+                    <button class="keypad-btn" onclick="addPasswordDigit('6')">6</button>
+                    <button class="keypad-btn" onclick="addPasswordDigit('7')">7</button>
+                    <button class="keypad-btn" onclick="addPasswordDigit('8')">8</button>
+                    <button class="keypad-btn" onclick="addPasswordDigit('9')">9</button>
+                    <button class="keypad-btn keypad-clear" onclick="clearPassword()">⌫</button>
+                    <button class="keypad-btn" onclick="addPasswordDigit('0')">0</button>
+                    <button class="keypad-btn keypad-confirm" onclick="confirmPassword()">✓</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Aviso de Expiração de Sessão -->
+    <div id="sessionWarningModal" class="modal">
+        <div class="modal-content modal-warning">
+            <div class="modal-header">
+                <h3>⚠️ Sessão Expirando</h3>
+            </div>
+            <div class="warning-body">
+                <p>Sua sessão expirará em <strong id="warningTime">1 minuto</strong>.</p>
+                <p>Deseja continuar usando o caixa eletrônico?</p>
+            </div>
+            <div class="warning-actions">
+                <button onclick="extendSession()" class="btn btn-primary">Continuar</button>
+                <button onclick="logout()" class="btn btn-secondary">Encerrar Sessão</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
